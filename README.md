@@ -6,11 +6,11 @@ Nimble/OS includes TesseraGrid Nano, an 8 × 8 Conway's Game of Life implementat
 
 ## Hardware demonstration — TesseraGrid Nano
 
-https://github.com/user-attachments/assets/25efb6ad-dc03-4ffd-ae17-b82bac120f61
+https://github.com/user-attachments/assets/ea119dcc-7d1b-4dc5-b7ee-d24c7d458feb
 
-12 seconds of Conway's Game of Life running on the physical UNO R3 and MAX7219. Trimmed from the owner's recording and stabilized with a fixed crop.
+12 seconds of Conway's Game of Life running on the physical UNO R3 and MAX7219. Trimmed from the owner's original recording; no stabilization, filters or interpolation.
 
-[Download the stabilized MP4](https://github.com/James-HoneyBadger/Nimble_OS/releases/download/v1.0.0/Nimble-OS-TesseraGrid-Nano-Hardware-Demo.mp4) (original v1.0.0 release asset) · [Watch on the website](https://honeybadgeruniverse.com/#tesseragrid-nano)
+[Download the original MP4](https://github.com/James-HoneyBadger/Nimble_OS/releases/download/v1.0.1/Nimble-OS-TesseraGrid-Nano-Original-Demo.mp4) · [Watch on the website](https://honeybadgeruniverse.com/#tesseragrid-nano)
 
 ## What's included
 
