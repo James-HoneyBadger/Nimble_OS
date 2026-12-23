@@ -4,6 +4,14 @@ A small bare-metal operating environment for the ATmega328P (Arduino UNO R3 comp
 
 Nimble/OS includes TesseraGrid Nano, an 8 × 8 Conway's Game of Life implementation, and a USB serial command console. The MAX7219 edition automatically runs a glider on startup. The separate LCD edition supports a conventional 1602 keypad shield with a protected D10 backlight connection. Both profiles have passed documented physical tests on the specified hardware.
 
+## Hardware demonstration — TesseraGrid Nano
+
+https://github.com/user-attachments/assets/25efb6ad-dc03-4ffd-ae17-b82bac120f61
+
+12 seconds of Conway's Game of Life running on the physical UNO R3 and MAX7219. Trimmed from the owner's recording and stabilized with a fixed crop.
+
+[Download the stabilized MP4](https://github.com/James-HoneyBadger/Nimble_OS/releases/download/v1.0.0/Nimble-OS-TesseraGrid-Nano-Hardware-Demo.mp4) (original v1.0.0 release asset) · [Watch on the website](https://honeybadgeruniverse.com/#tesseragrid-nano)
+
 ## What's included
 
 - TesseraGrid Nano: glider, still life, oscillator, random and edge patterns; run, pause, step and speed controls; selectable wrapping.
@@ -35,10 +43,6 @@ Both exact released HEX images passed AVR-GCC cross-compilation and simavr quali
 Static SRAM excludes the runtime stack. The Life board and next-generation buffer use eight bytes each. See [v1.0.1 qualification](docs/qualification-1.0.1.md) and the [latest release](https://github.com/James-HoneyBadger/Nimble_OS/releases/tag/v1.0.1).
 
 This is a reconstructed implementation; the original compiled LCD firmware was preserved privately, and exact feature parity with unavailable original source cannot be claimed.
-
-## Hardware demonstration
-
-[Watch the stabilized 12-second TesseraGrid Nano demo](https://github.com/James-HoneyBadger/Nimble_OS/releases/tag/v1.0.0) (MP4 release asset, preserved from v1.0.0). Recorded on the physical UNO R3 and MAX7219; trimmed from the owner’s recording and stabilized with a fixed crop.
 
 ## Get started
 
