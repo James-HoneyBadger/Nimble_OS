@@ -2,3 +2,6 @@
 *.hex
 verify
 *.log
+
+# Extended simulator harness output
+/verify_extended

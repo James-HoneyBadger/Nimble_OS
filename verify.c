@@ -16,6 +16,13 @@ static char serial[8192];static size_t used;
 static unsigned cs=1,clk,din,bits,words,malformed;static uint16_t shift;
 static uint8_t matrix[16];
 static unsigned pin_b,pin_d,lcd_half,lcd_first,lcd_mode,lcd_addr,lcd_cgram;
+/* Observe direction/PORTB write notifications. Bit 2 is D10. */
+static unsigned d10_events,d10_violations;
+static void d10_monitor(struct avr_irq_t *irq,uint32_t v,void *p){
+    (void)irq;(void)p;d10_events++;
+    if(v & 4u)d10_violations++;
+}
+
 static char lcd[128];static unsigned cgram_writes;
 static void uart_out(struct avr_irq_t *i,uint32_t v,void *p){(void)i;(void)p;if(used+1<sizeof serial){serial[used++]=(char)(v&255);serial[used]=0;}}
 static void adc_trigger(struct avr_irq_t *i,uint32_t v,void *p){(void)i;(void)v;(void)p;avr_raise_irq(adc_in,adc_mv);}
@@ -52,12 +59,24 @@ int main(int argc,char **argv){
         avr_irq_register_notify(avr_io_getirq(a,AVR_IOCTL_IOPORT_GETIRQ('B'),3),data_pin,0);
         avr_irq_register_notify(avr_io_getirq(a,AVR_IOCTL_IOPORT_GETIRQ('B'),5),clock_pin,0);
     }else{
+        avr_irq_t *dir=avr_io_getirq(a,AVR_IOCTL_IOPORT_GETIRQ('B'),IOPORT_IRQ_DIRECTION_ALL);
+        avr_irq_t *port=avr_io_getirq(a,AVR_IOCTL_IOPORT_GETIRQ('B'),IOPORT_IRQ_REG_PORT);
+        if(!dir||!port)return 2;
+        avr_irq_register_notify(dir,d10_monitor,0);
+        avr_irq_register_notify(port,d10_monitor,0);
         adc_in=avr_io_getirq(a,AVR_IOCTL_ADC_GETIRQ,ADC_IRQ_ADC0);
         avr_irq_register_notify(avr_io_getirq(a,AVR_IOCTL_ADC_GETIRQ,ADC_IRQ_OUT_TRIGGER),adc_trigger,0);
         for(unsigned i=4;i<8;i++)avr_irq_register_notify(avr_io_getirq(a,AVR_IOCTL_IOPORT_GETIRQ('D'),i),port_d,(void*)(uintptr_t)i);
         for(unsigned i=0;i<2;i++)avr_irq_register_notify(avr_io_getirq(a,AVR_IOCTL_IOPORT_GETIRQ('B'),i),port_b,(void*)(uintptr_t)i);
     }
     run(350);check(strstr(serial,"READY")!=NULL,"boot");
+    if(!is_matrix){
+        check(d10_events && !d10_violations && !(a->data[0x24]&4) && !(a->data[0x25]&4),"D10 high impedance at startup (DDRB/PORTB)");
+        if(getenv("D10_ONLY")){
+            printf("D10 events %u violations %u\n",d10_events,d10_violations);
+            avr_terminate(a);return failures?1:0;
+        }
+    }
     if(is_matrix)check(words>=22&&!malformed&&matrix[0x0f]==0&&matrix[0x0c]==1&&matrix[0x09]==0&&matrix[0x0b]==7&&matrix[0x0a]==1,"MAX7219 init and startup frame");
     else {check(!memcmp(lcd,"Nimble/OS",9)&&!memcmp(lcd+64,"Tessera",7),"LCD boot menu through GPIO");btn(1600);check(!memcmp(lcd+64,"Reaction",8),"LCD DOWN key selects Reaction");btn(3300);check(!memcmp(lcd,"Reaction",8),"LCD SELECT opens Reaction");btn(2200);btn(650);btn(3300);check(cgram_writes>=64&&!memcmp(lcd+5,"Tessera",7),"LCD Tessera full custom glyph graphics");btn(2200);}
     expect("menu","Settings");expect("diag",is_matrix?"PROFILE MAX7219":"PROFILE LCD");expect("gpio","D2 INPUT");
@@ -81,5 +100,9 @@ int main(int argc,char **argv){
     if(is_matrix)check(!malformed&&words>3500,"endurance MAX7219 transfers");
     expect("frame","FRAME ");
     clear();avr_reset(a);run(350);check(strstr(serial,"READY")!=NULL,"reset boot");expect("settings","SPEED 6");check(strstr(serial,"WRAP 0")!=NULL,"EEPROM setting retained");
+    if(!is_matrix){
+        check(d10_events>100 && !d10_violations && !(a->data[0x24]&4) && !(a->data[0x25]&4),"D10 remains high impedance throughout tests and reset");
+        printf("D10 register notifications %u, violations %u\n",d10_events,d10_violations);
+    }
     printf("%u checks, %u failures\n",checks,failures);avr_terminate(a);return failures?1:0;
 }

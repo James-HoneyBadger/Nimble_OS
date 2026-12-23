@@ -25,11 +25,32 @@ After uploading the verified MAX7219 firmware, the display starts a moving five-
 
 The Life rules are B3/S23. Five glider cells move on an 8 × 8 grid. With wrap enabled, cells at opposite edges are neighbors; bounded mode treats cells outside the grid as dead.
 
-## LCD development edition
+## LCD edition
 
-The reconstructed LCD profile assumes a conventional 1602 keypad shield: RS D8, enable D9, data D4-D7, backlight D10, keypad A0. The firmware uses UP/DOWN to navigate, SELECT to enter, LEFT to return; individual apps use appropriate controls. In Tessera, SELECT runs/pauses, RIGHT changes patterns, UP/DOWN change speed. Settings: UP/DOWN change speed, RIGHT toggles wrapping, SELECT saves. GPIO: SELECT toggles the D13 LED. Stopwatch: SELECT starts/stops, RIGHT resets. Memory uses the direction keys for its sequence.
+The v1.0.1 hardened LCD HEX was physically qualified on a conventional unbranded 1602 keypad shield. The display pin assignments are:
 
-Physical LCD pinout and behavior are not yet qualified. Do not flash this build expecting the matrix to operate.
+| UNO R3 | Shield connection |
+|---|---|
+| 5V / GND | 5V / GND |
+| D4-D7 | D4-D7, LCD data |
+| D8 | RS |
+| D9 | Enable |
+| A0 | Keypad analog input |
+| D10 | Shield D10 through a 1 kΩ series resistor |
+
+Use jumper wires with power disconnected; confirm all actual shield pin assignments. The hardened firmware configures D10 as a high-impedance input with no internal pull-up. The shield supplies its default backlight state. Some shield revisions have an unsafe direct-drive circuit; do not assume direct stacking is safe on unidentified shields. If the backlight does not illuminate, verify the shield schematic rather than driving D10 HIGH. The protected arrangement above is the configuration physically tested. Do not connect the MAX7219 at the same time.
+
+UP/DOWN navigate, SELECT opens an application, LEFT returns. In Tessera, SELECT runs/pauses, RIGHT changes patterns, UP/DOWN change speed. Settings: UP/DOWN change speed, RIGHT toggles wrapping, SELECT saves. GPIO: SELECT toggles D13 LED. Stopwatch: SELECT starts/stops, RIGHT resets. Memory: RIGHT=1, UP=2, DOWN=3, LEFT=4 while entering the sequence. The serial console reports game results. Adjust the shield contrast potentiometer if needed.
+
+## Upload a released HEX
+
+Download the correct v1.0.1 HEX and SHA256SUMS.txt from the [release](https://github.com/James-HoneyBadger/Nimble_OS/releases/tag/v1.0.1). Verify the checksum before flashing. Disconnect the display and close serial applications. Confirm the board is a 16 MHz ATmega328P UNO R3 and identify its serial port. A standard UNO bootloader upload (replace PORT and FILE with your actual port and filename):
+
+```sh
+avrdude -c arduino -p atmega328p -P PORT -b 115200 -D -U flash:w:FILE:i
+```
+
+Require successful flash verification; do not force a signature mismatch. Power off before reconnecting the chosen display. Open the serial console at 9600 baud (8N1, newline) and confirm READY and the correct profile with diag. EEPROM settings are saved only by the explicit save command.
 
 ## Troubleshooting
 
