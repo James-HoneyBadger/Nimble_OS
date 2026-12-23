@@ -59,7 +59,7 @@ int main(int argc,char **argv){
     }
     run(350);check(strstr(serial,"READY")!=NULL,"boot");
     if(is_matrix)check(words>=22&&!malformed&&matrix[0x0f]==0&&matrix[0x0c]==1&&matrix[0x09]==0&&matrix[0x0b]==7&&matrix[0x0a]==1,"MAX7219 init and startup frame");
-    else {check(!memcmp(lcd,"Nimble/OS",9)&&!memcmp(lcd+64,"Tessera",7),"LCD boot menu through GPIO");btn(1600);check(!memcmp(lcd+64,"Reaction",8),"LCD DOWN key selects Reaction");btn(2500);check(!memcmp(lcd,"Reaction",8),"LCD SELECT opens Reaction");btn(2200);}
+    else {check(!memcmp(lcd,"Nimble/OS",9)&&!memcmp(lcd+64,"Tessera",7),"LCD boot menu through GPIO");btn(1600);check(!memcmp(lcd+64,"Reaction",8),"LCD DOWN key selects Reaction");btn(3300);check(!memcmp(lcd,"Reaction",8),"LCD SELECT opens Reaction");btn(2200);}
     expect("menu","Settings");expect("diag",is_matrix?"PROFILE MAX7219":"PROFILE LCD");expect("gpio","D2 INPUT");
     expect("led 1",is_matrix?"RESERVED":"LED OK");expect("led 0",is_matrix?"RESERVED":"LED OK");
     expect("pause","PAUSE");expect("block","FRAME 0000060600000000");expect("step","FRAME 0000060600000000");
