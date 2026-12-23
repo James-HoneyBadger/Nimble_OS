@@ -13,6 +13,18 @@
 #endif
 extern uint8_t life_wrap;
 static volatile uint32_t ticks;
+static volatile uint8_t rx_head,rx_tail,rx_lost,rx_buffer[64];
+ISR(USART_RX_vect){
+    uint8_t c=UDR0, next=(rx_head+1)&63;
+    if(next==rx_tail)rx_lost=1;else{rx_buffer[rx_head]=c;rx_head=next;}
+}
+static int16_t getch(void){
+    int16_t c=-1;
+    ATOMIC_BLOCK(ATOMIC_RESTORESTATE){
+        if(rx_head!=rx_tail){c=rx_buffer[rx_tail];rx_tail=(rx_tail+1)&63;}
+    }
+    return c;
+}
 ISR(TIMER0_COMPA_vect){ ticks++; }
 static uint32_t now(void){ uint32_t t; ATOMIC_BLOCK(ATOMIC_RESTORESTATE){t=ticks;} return t; }
 static void tx(char c){while(!(UCSR0A&_BV(UDRE0))){} UDR0=c;}
@@ -21,7 +33,10 @@ static void line(const char *s){out(s);out("\r\n");}
 static void number(uint32_t n){char s[11];ultoa(n,s,10);out(s);}
 static void value(const char *label,uint32_t n){out(label);number(n);out("\r\n");}
 static uint8_t EEMEM saved_magic, saved_speed, saved_wrap;
-static uint8_t speed=3, running=0, board[8], menu, screen=255, pattern=0;
+static uint8_t speed=3, running=0, board[8];
+#if !MATRIX
+static uint8_t menu,screen=255,pattern;
+#endif
 static uint32_t generation,last_step,watch_start,watch_elapsed;
 static uint8_t watching,react,mem_active,mem_index,mem_len,sequence[8];
 static uint32_t react_at,react_time,random_state=0x2425,mem_next;
@@ -56,13 +71,20 @@ static void lcd_init(void){
 }
 static uint8_t button_read(void){
     ADCSRA|=_BV(ADSC);while(ADCSRA&_BV(ADSC)){} uint16_t n=ADC;
-    if(n<60)return 1;if(n<200)return 2;if(n<400)return 3;if(n<600)return 4;if(n<800)return 5;return 0;
+    if(n<60)return 1;
+    if(n<200)return 2;
+    if(n<400)return 3;
+    if(n<600)return 4;
+    if(n<800)return 5;
+    return 0;
 }
-#else
-static void lcd_text(const char *a,const char *b){(void)a;(void)b;}
 #endif
 static void seed(uint8_t p){
-    memset(board,0,8);pattern=p;generation=0;
+    memset(board,0,8);
+#if !MATRIX
+    pattern=p;
+#endif
+    generation=0;
     if(p==0){board[1]=2;board[2]=4;board[3]=7;}
     else if(p==1){board[2]=6;board[3]=6;}
     else if(p==2)board[3]=0x1c;
@@ -144,7 +166,7 @@ static void ui(uint8_t key){
         if(key==2)menu=(menu+6)%7;else if(key==3)menu=(menu+1)%7;else if(key==5){screen=menu;if(screen==0){seed(0);running=1;}}
         return;
     }
-    if(key==4){running=0;screen=255;return;}
+    if(key==4 && !(screen==2 && mem_active && !mem_show)){running=0;screen=255;return;}
     switch(screen){
     case 0: if(key==5)running=!running;else if(key==1){seed((pattern+1)%4);show();}else if(key==2&&speed<6)speed++;else if(key==3&&speed>1)speed--;break;
     case 1: if(key==5){if(react)reaction_press();else reaction_start();}break;
@@ -158,7 +180,23 @@ static void ui(uint8_t key){
 static void render(void){
     char a[17],b[17];
     if(screen==255){lcd_text("Nimble/OS",names[menu]);return;}
-    if(screen==0){for(uint8_t x=0;x<8;x++){a[x]=board[0]&_BV(x)?'#':'.';b[x]=board[1]&_BV(x)?'#':'.';}a[8]=b[8]=0;lcd_text(a,b);}
+    if(screen==0){
+        for(uint8_t tile=0;tile<8;tile++){
+            lcd_byte(0x40+tile*8,0);
+            for(uint8_t row=0;row<8;row++){
+                uint8_t y=(tile/4)*4+row/2,x=(tile%4)*2;
+                uint8_t pixels=(board[y]&_BV(x)?0x18:0)|(board[y]&_BV(x+1)?3:0);
+                lcd_byte(pixels,1);
+            }
+        }
+        for(uint8_t row=0;row<2;row++){
+            lcd_byte(row?0xc0:0x80,0);
+            for(uint8_t x=0;x<4;x++)lcd_byte(row*4+x,1);
+            lcd_byte(' ',1);
+            const char *label=row?(running?"RUN ":"PAUSE "):"Tessera ";
+            for(uint8_t x=0;x<11;x++)lcd_byte(*label?*label++:' ',1);
+        }
+    }
     else if(screen==1)lcd_text("Reaction",react==1?"Wait...":react==2?"GO! SELECT NOW":"SELECT to start");
     else if(screen==2){if(mem_active&&mem_show){a[0]='0'+sequence[mem_show-1];a[1]=0;lcd_text("Repeat sequence",a);}else lcd_text("Memory",mem_active?"Enter sequence":"SELECT to start");}
     else if(screen==3){ultoa(now()/1000,b,10);lcd_text("Uptime:",b);}
@@ -168,7 +206,7 @@ static void render(void){
 }
 #endif
 int main(void){
-    UBRR0H=0;UBRR0L=103;UCSR0B=_BV(RXEN0)|_BV(TXEN0);UCSR0C=_BV(UCSZ01)|_BV(UCSZ00);
+    UBRR0H=0;UBRR0L=103;UCSR0B=_BV(RXEN0)|_BV(TXEN0)|_BV(RXCIE0);UCSR0C=_BV(UCSZ01)|_BV(UCSZ00);
     DDRD&=~_BV(PD2);PORTD|=_BV(PD2);
     TCCR0A=_BV(WGM01);TCCR0B=_BV(CS01)|_BV(CS00);OCR0A=249;TIMSK0=_BV(OCIE0A);sei();
     if(eeprom_read_byte(&saved_magic)==0x4e){uint8_t s=eeprom_read_byte(&saved_speed),w=eeprom_read_byte(&saved_wrap);if(s>=1&&s<=6)speed=s;if(w<=1)life_wrap=w;}
@@ -184,7 +222,8 @@ int main(void){
 #endif
     for(;;){
         uint32_t t=now();
-        if(UCSR0A&_BV(RXC0)){char c=UDR0;if(c=='\r'||c=='\n'){if(overflow)line("ERROR LINE TOO LONG");else if(n){buf[n]=0;command(buf);}n=overflow=0;}
+        if(rx_lost){ATOMIC_BLOCK(ATOMIC_RESTORESTATE){rx_lost=0;rx_tail=rx_head;}n=0;overflow=1;line("ERROR RX OVERFLOW");}
+        int16_t ch=getch();if(ch>=0){char c=(char)ch;if(c=='\r'||c=='\n'){if(overflow)line("ERROR LINE TOO LONG");else if(n){buf[n]=0;command(buf);}n=overflow=0;}
             else if(!overflow){if(c==8||c==127){if(n)n--;}else if(n<sizeof(buf)-1)buf[n++]=c;else overflow=1;}}
         if(running&&(uint32_t)(t-last_step)>=intervals[speed-1])step();
         if(react==1&&(int32_t)(t-react_at)>=0){react=2;react_time=t;line("GO");}
