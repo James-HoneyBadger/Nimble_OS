@@ -1,10 +1,38 @@
-# Nimble/OS reconstructed development candidate
-Original LCD binary remains independently archived; this is a new implementation, not recovered source. Known menu apps: Tessera, Reaction, Memory, Diagnostics, GPIO, Stopwatch and Settings. Both profiles share the new Life engine and serial command shell at 9600 8N1. The MAX7219 profile uses D10 CS, D11 DIN, D13 CLK, defaults to low-intensity automatic TesseraGrid Nano, and reserves D13. The LCD profile uses the conventional 1602 keypad shield wiring (RS D8, E D9, D4-D7, A0 keypad, D10 backlight); this wiring is an assumption to verify against the original shield. Do not connect both profiles simultaneously. No physical test or exact behavior equivalence claimed.
+# Nimble/OS
 
-## Emulator qualification
-After a new source-bound HBU preflight, run:
-```
-hb-dev-job Nimble-OS-Reconstruction --check
-hb-dev-job Nimble-OS-Reconstruction bash test.sh
-```
-Tests run exact compiled AVR machine code on simavr at 16 MHz; UART, LCD GPIO and keypad analog input, MAX7219 virtual register decoder, Life edge cases, EEPROM, timing and command recovery are covered. Physical module orientation, LCD wiring, brightness/current, USB and real-device timing remain hardware-only checks. The serial shell remains available in both builds at 9600 baud. In matrix mode the Life simulation starts automatically. Commands: help, menu, life, block, blinker, edge, random, run, pause, step, frame, speed 1..6, wrap 0/1, save, settings, stopwatch start/stop/reset/status, gpio, led 0/1 (LCD only), diag, reaction start/press, memory start/1..4.
+A small bare-metal operating environment for the ATmega328P (Arduino UNO R3 compatible, 16 MHz). Written in C and compiled with AVR-GCC. No Arduino framework or MicroPython runtime.
+
+Nimble/OS includes TesseraGrid Nano, an 8 × 8 Conway's Game of Life implementation, and a USB serial command console. The MAX7219 edition automatically runs a glider on startup. The separate LCD edition supports a conventional 1602 keypad shield; it has been qualified in the emulator but its reconstructed hardware profile has not yet been tested on a physical LCD shield.
+
+## What's included
+
+- TesseraGrid Nano: glider, still life, oscillator, random and edge patterns; run, pause, step and speed controls; selectable wrapping.
+- Reaction timer, sequence memory game, stopwatch, GPIO, diagnostics and EEPROM-backed settings.
+- MAX7219 driver using direct AVR GPIO registers; LCD edition using eight custom glyphs to represent the 8 × 8 board.
+- Native AVR build and simavr verification harness.
+
+## Hardware
+
+| MAX7219 input | UNO R3 |
+|---|---|
+| VCC | 5V |
+| GND | GND |
+| DIN | D11 |
+| CS | D10 |
+| CLK | D13 |
+
+Use the **DIN** side of the module. Disconnect power before changing wiring. Do not connect both display profiles simultaneously: D13 is reserved for matrix clock and D10 for chip select in MAX7219 mode.
+
+## Qualification
+
+The tested firmware source revision is `06e0ec65c4d946e0b057d0bbac107f2eb05651ef`. On December 22, 2026, all **97 simavr checks** passed (49 LCD, 48 MAX7219); the exact MAX7219 image was flashed and independently read back on a physical ELEGOO UNO R3. USB serial diagnostics confirmed advancing generations, and a physical recording confirmed moving LEDs. This is a reconstructed implementation; the original compiled LCD firmware was preserved privately, but exact feature parity with unavailable original source cannot be claimed.
+
+MAX7219 application flash: 4,418 bytes. AVR SRAM budget: 2 KiB, with an 8-byte Life board and 8-byte next-generation buffer. See [qualification details](docs/qualification.md).
+
+## Get started
+
+See [user guide](docs/user-guide.md), [build and testing](docs/build.md), and [release notes](docs/release-1.0.0.md).
+
+MIT license for original project source. See [third-party notices](THIRD_PARTY_NOTICES.txt) for the compiled firmware's toolchain/runtime components.
+
+Honey Badger Universe LLC — independent hobbyist software, no SLA.
