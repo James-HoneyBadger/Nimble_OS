@@ -89,6 +89,7 @@ static void seed(uint8_t p){
     else if(p==1){board[2]=6;board[3]=6;}
     else if(p==2)board[3]=0x1c;
     else if(p==3){for(uint8_t i=0;i<8;i++)board[i]=rnd()&rnd();}
+    else if(p==4)board[0]=0x83;
     last_step=now();
 }
 static void show(void){
@@ -127,11 +128,12 @@ static void stopwatch(uint8_t action){
     value("STOPWATCH MS ",watch_elapsed+(watching?t-watch_start:0));
 }
 static void command(char *s){
-    if(!strcmp(s,"help"))line("help menu life seed block blinker random run pause step frame speed 1..6 wrap 0|1 save settings stopwatch start|stop|reset|status gpio led 0|1 diag reaction start|press memory start|1..4");
+    if(!strcmp(s,"help"))line("help menu life seed block blinker edge random run pause step frame speed 1..6 wrap 0|1 save settings stopwatch start|stop|reset|status gpio led 0|1 diag reaction start|press memory start|1..4");
     else if(!strcmp(s,"menu")){for(uint8_t i=0;i<7;i++)line(names[i]);}
     else if(!strcmp(s,"life")||!strcmp(s,"seed")){running=0;seed(0);show();frame_report();}
     else if(!strcmp(s,"block")){running=0;seed(1);show();frame_report();}
     else if(!strcmp(s,"blinker")){running=0;seed(2);show();frame_report();}
+    else if(!strcmp(s,"edge")){running=0;seed(4);show();frame_report();}
     else if(!strcmp(s,"random")){running=0;seed(3);show();frame_report();}
     else if(!strcmp(s,"run")){running=1;last_step=now();line("RUN");}
     else if(!strcmp(s,"pause")){running=0;line("PAUSE");}
