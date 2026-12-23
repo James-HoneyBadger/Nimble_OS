@@ -22,7 +22,7 @@ Board: ELEGOO UNO R3. Chip signature: 0x1e950f (ATmega328P). Five wires to one E
 - Independent post-programming flash readback matched all 4,418 Intel HEX data bytes.
 - Serial boot banner: Nimble/OS MAX7219, READY.
 - Live diagnostics reported generation 2 followed by generation 4, with corresponding different 8-byte framebuffer values.
-- Owner-provided video visibly showed a moving five-cell glider on the actual display, confirming physical pixel operation. Video is retained privately, not distributed in this repository.
+- Owner-provided video visibly showed a moving five-cell glider on the actual display, confirming physical pixel operation. The owner approved a stabilized 12-second excerpt from a second hardware recording for distribution as the v1.0.0 release asset `Nimble-OS-TesseraGrid-Nano-Hardware-Demo.mp4`. It demonstrates visible output, not exhaustive physical testing. The original recording remains unchanged.
 
 This establishes physical boot, serial operation, advancing Life and visible matrix output. It does not establish full electrical characterization, arbitrary shield compatibility or physical LCD qualification. Original firmware source was unavailable; this is a reconstruction preserving the known menu applications, not a bit-for-bit replacement.
 
@@ -33,3 +33,5 @@ LCD HEX (emulator only): ed01f428303048e4036dc90332b028232a61e2fda7330f063bf818d
 
 MAX7219 ELF: 174d4ad531e9033c47acbe77b0449d29060539188785d56119bb7326311095d9
 LCD ELF: 7c67a445555983bdd0aaeec9e489692d99ad39b85ac17ffa6f92b21deae6f26d
+
+Hardware demonstration MP4 SHA-256: a1616d5543c76a5a293c5b4217c2897745dfc43f84f69683d87f64e10b998d14

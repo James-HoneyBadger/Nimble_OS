@@ -29,10 +29,14 @@ The tested firmware source revision is `06e0ec65c4d946e0b057d0bbac107f2eb05651ef
 
 MAX7219 application flash: 4,418 bytes. AVR SRAM budget: 2 KiB, with an 8-byte Life board and 8-byte next-generation buffer. See [qualification details](docs/qualification.md).
 
+## Hardware demonstration
+
+[Watch the stabilized 12-second TesseraGrid Nano demo](https://github.com/James-HoneyBadger/Nimble_OS/releases/tag/v1.0.0) (MP4 release asset). Recorded on the physical UNO R3 and MAX7219; trimmed from the owner’s recording and stabilized with a fixed crop.
+
 ## Get started
 
 See [user guide](docs/user-guide.md), [build and testing](docs/build.md), and [release notes](docs/release-1.0.0.md).
 
 MIT license for original project source. See [third-party notices](THIRD_PARTY_NOTICES.txt) for the compiled firmware's toolchain/runtime components.
 
-Honey Badger Universe LLC — independent hobbyist software, no SLA.
+An independent personal open-source project maintained by [James-HoneyBadger](https://github.com/James-HoneyBadger). No support SLA.
