@@ -51,3 +51,7 @@ See [user guide](docs/user-guide.md), [build and testing](docs/build.md), and [v
 [MIT license](LICENSE) for original project source, copyright (c) 2026 James Temple. See [NOTICE.md](NOTICE.md) for historical attribution. See [third-party notices](THIRD_PARTY_NOTICES.txt) for the compiled firmware's toolchain/runtime components.
 
 An independent personal open-source project maintained by [James-HoneyBadger](https://github.com/James-HoneyBadger). No support SLA.
+
+## Community
+
+Join the [Honey Badger Universe Discord](https://discord.gg/Vu2sq8WYbN) for informal project discussion. Please use GitHub for reproducible bug reports and source changes.
