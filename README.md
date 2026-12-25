@@ -48,6 +48,6 @@ This is a reconstructed implementation; the original compiled LCD firmware was p
 
 See [user guide](docs/user-guide.md), [build and testing](docs/build.md), and [v1.0.1 release notes](docs/release-1.0.1.md).
 
-MIT license for original project source. See [third-party notices](THIRD_PARTY_NOTICES.txt) for the compiled firmware's toolchain/runtime components.
+[MIT license](LICENSE) for original project source, copyright (c) 2026 James Temple. See [NOTICE.md](NOTICE.md) for historical attribution. See [third-party notices](THIRD_PARTY_NOTICES.txt) for the compiled firmware's toolchain/runtime components.
 
 An independent personal open-source project maintained by [James-HoneyBadger](https://github.com/James-HoneyBadger). No support SLA.
