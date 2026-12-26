@@ -1,5 +1,9 @@
 # Nimble/OS
 
+<!-- hbu-portfolio-badges -->
+[![Release](https://img.shields.io/github/v/release/James-HoneyBadger/Nimble_OS?include_prereleases)](https://github.com/James-HoneyBadger/Nimble_OS/releases) [![License](https://img.shields.io/github/license/James-HoneyBadger/Nimble_OS)](https://github.com/James-HoneyBadger/Nimble_OS/blob/main/LICENSE)
+<!-- /hbu-portfolio-badges -->
+
 [Project Wiki](https://github.com/James-HoneyBadger/Nimble_OS/wiki)
 
 A small bare-metal operating environment for the ATmega328P (Arduino UNO R3 compatible, 16 MHz). Written in C and compiled with AVR-GCC. No Arduino framework or MicroPython runtime.
