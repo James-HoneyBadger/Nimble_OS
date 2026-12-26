@@ -1,5 +1,7 @@
 # Nimble/OS
 
+[Project Wiki](https://github.com/James-HoneyBadger/Nimble_OS/wiki)
+
 A small bare-metal operating environment for the ATmega328P (Arduino UNO R3 compatible, 16 MHz). Written in C and compiled with AVR-GCC. No Arduino framework or MicroPython runtime.
 
 Nimble/OS includes TesseraGrid Nano, an 8 × 8 Conway's Game of Life implementation, and a USB serial command console. The MAX7219 edition automatically runs a glider on startup. The separate LCD edition supports a conventional 1602 keypad shield with a protected D10 backlight connection. Both profiles have passed documented physical tests on the specified hardware.
